@@ -16,6 +16,11 @@ enum NutritionError: Error, Equatable {
     }
 }
 
+extension URLSession {
+    /// Ohne Cache und Cookies auf der Platte, damit Zugangsdaten nur im Schlüsselbund liegen.
+    static let openAI = URLSession(configuration: .ephemeral)
+}
+
 protocol JSONModel {
     /// Antwort als JSON, das dem Schema entsprechen soll.
     func ask(instructions: String, input: String, schema: [String: Any]) async throws -> Data
@@ -28,7 +33,7 @@ final class ChatGPTClient: JSONModel {
     private let accessToken: () async throws -> String
     private var model: String?
 
-    init(session: URLSession = .shared, accessToken: @escaping () async throws -> String) {
+    init(session: URLSession = .openAI, accessToken: @escaping () async throws -> String) {
         self.session = session
         self.accessToken = accessToken
     }

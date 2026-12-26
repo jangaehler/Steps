@@ -1,12 +1,33 @@
 import SwiftUI
 
-/// Seite „Ernährung“: Tagesübersicht und Mahlzeiten.
+/// Seite „Ernährung“. Hält Konto und Daten, damit sie nur einmal erzeugt werden.
 struct NutritionView: View {
     /// Nachbarseiten werden vorab geladen; Rechte erst abfragen, wenn die Seite wirklich sichtbar ist.
     let isActive: Bool
+    @StateObject private var services = Services()
 
-    @StateObject private var account: ChatGPTAccount
-    @StateObject private var model: NutritionViewModel
+    @MainActor private final class Services: ObservableObject {
+        let account: ChatGPTAccount
+        let model: NutritionViewModel
+
+        init() {
+            let account = ChatGPTAccount()
+            let client = ChatGPTClient { try await account.accessToken() }
+            self.account = account
+            model = NutritionViewModel(store: NutritionStore()) { text in
+                try await account.perform { try await MealAnalyzer(model: client).analyze(text) }
+            }
+        }
+    }
+
+    var body: some View { NutritionPage(isActive: isActive, account: services.account, model: services.model) }
+}
+
+/// Tagesübersicht und Mahlzeiten.
+private struct NutritionPage: View {
+    let isActive: Bool
+    @ObservedObject var account: ChatGPTAccount
+    @ObservedObject var model: NutritionViewModel
     @AppStorage("nutritionGoalKcal") private var goal = 0
     @Environment(\.scenePhase) private var phase
     @State private var wasInBackground = false
@@ -14,16 +35,6 @@ struct NutritionView: View {
     @State private var showsEditor = false
     @State private var showsSettings = false
     @State private var mealToDelete: LoggedMeal?
-
-    init(isActive: Bool) {
-        self.isActive = isActive
-        let account = ChatGPTAccount()
-        let client = ChatGPTClient { try await account.accessToken() }
-        _account = StateObject(wrappedValue: account)
-        _model = StateObject(wrappedValue: NutritionViewModel(store: NutritionStore()) { text in
-            try await account.perform { try await MealAnalyzer(model: client).analyze(text) }
-        })
-    }
 
     var body: some View {
         ScrollView {

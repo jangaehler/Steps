@@ -40,7 +40,7 @@ final class NutritionStore: NutritionStoring {
 
     private let store: HKHealthStore
     /// Erst bei Bedarf laden, damit der App-Start schnell bleibt.
-    private lazy var bls = BLS.shared
+    private var bls: BLS { .shared }
 
     init(store: HKHealthStore = .init()) { self.store = store }
 

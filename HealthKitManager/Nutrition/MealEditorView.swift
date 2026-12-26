@@ -15,12 +15,15 @@ struct MealEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if model.needsPermission { Section { Text("nutrition_permission_hint").foregroundStyle(.orange) } }
                 Section {
                     TextField("nutrition_meal_placeholder", text: $model.text, axis: .vertical).lineLimit(2...5)
-                    if account.isSignedIn {
-                        Button { Task { await model.analyzeText() } } label: {
-                            HStack { Text("nutrition_analyze"); if model.isBusy { Spacer(); ProgressView() } }
+                    if model.isAnalyzing {
+                        Button(role: .cancel) { model.cancelAnalysis() } label: {
+                            HStack { Text("nutrition_cancel_analysis"); Spacer(); ProgressView() }
                         }
+                    } else if account.isSignedIn {
+                        Button("nutrition_analyze") { Task { await model.analyzeText() } }
                         .disabled(model.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     } else { SignInButton(account: account) }
                     Button("nutrition_search_manually") { picker = .add }
@@ -58,13 +61,13 @@ struct MealEditorView: View {
             }
             .sheet(item: $picker) { target in
                 FoodSearchView { food in
-                    if case .replace(let id) = target, let i = model.draft.firstIndex(where: { $0.id == id }) {
-                        model.draft[i].food = food
-                    } else { model.addFood(food) }
+                    if case .replace(let id) = target { model.replaceFood(in: id, with: food) } else { model.addFood(food) }
                 }
             }
         }
         .task { await model.loadRecent() }
+        .onChange(of: account.isSignedIn) { _, signedIn in if signedIn { model.clearError() } }
+        .onDisappear { model.cancelAnalysis(); model.clearError() }
     }
 }
 

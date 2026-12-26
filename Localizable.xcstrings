@@ -108,6 +108,23 @@
         }
       }
     },
+    "nutrition_cancel_analysis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswertung abbrechen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel analysis"
+          }
+        }
+      }
+    },
     "nutrition_check" : {
       "extractionState" : "manual",
       "localizations" : {

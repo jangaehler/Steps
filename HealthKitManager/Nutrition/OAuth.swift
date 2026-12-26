@@ -33,7 +33,7 @@ enum OAuth {
             .joined(separator: "&")
     }
 
-    static func authorizeURL(clientID: String?, hostID: String, idTokenHint: String?,
+    static func authorizeURL(clientID: String?, hostID: String, idTokenHint: String?, askConsent: Bool = false,
                              state: String, nonce: String, verifier: String) -> URL {
         var values = [
             "client_id": clientID ?? "dynamic_agent_client", "ext_agent_host_id": hostID, "response_type": "code",
@@ -44,6 +44,7 @@ enum OAuth {
         ]
         if clientID == nil { values["agent_name_hint"] = "HealthKitManager" }
         values["id_token_hint"] = idTokenHint
+        if askConsent { values["prompt"] = "consent" }
         return URL(string: issuer + "/api/accounts/authorize?" + form(values))!
     }
 

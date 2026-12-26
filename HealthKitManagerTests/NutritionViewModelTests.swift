@@ -18,7 +18,8 @@ import Testing
         if failSave { throw NutritionError.healthUnavailable }
         saved.append((items, title, date))
     }
-    func delete(_ id: UUID) async throws {}
+    var deleted = 0
+    func delete(_ id: UUID) async throws { deleted += 1 }
 }
 
 @MainActor struct NutritionViewModelTests {
@@ -106,6 +107,66 @@ import Testing
         now.addTimeInterval(86_400)
         await vm.refresh()
         #expect(store.days == [now.addingTimeInterval(-86_400), now])
+    }
+
+    private func meal(_ title: String) -> LoggedMeal {
+        LoggedMeal(id: UUID(), date: .now, title: title, nutrients: Nutrients(), items: [item(80)])
+    }
+    private func slowModel(_ store: FakeStore) -> NutritionViewModel {
+        model(store) { _ in
+            try? await Task.sleep(for: .milliseconds(150))   // reagiert absichtlich nicht auf Abbruch
+            return [MealItem(id: UUID(), label: "alt", grams: 1, food: nil)]
+        }
+    }
+
+    @Test func deleteWorksDuringAnalysis() async throws {
+        let store = FakeStore(), vm = slowModel(store)
+        vm.text = "Ei"
+        let running = Task { await vm.analyzeText() }
+        try await Task.sleep(for: .milliseconds(30))
+        await vm.delete(meal("x"))
+        #expect(store.deleted == 1)
+        await running.value
+    }
+
+    @Test func oldAnalysisDoesNotOverwriteRepeatedMeal() async throws {
+        let vm = slowModel(FakeStore())
+        vm.text = "Ei"
+        let running = Task { await vm.analyzeText() }
+        try await Task.sleep(for: .milliseconds(30))
+        vm.reuse(meal("Frühstück"))
+        await running.value
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(vm.draft.map(\.grams) == [80])
+    }
+
+    @Test func permissionHintClearsAfterGrant() async {
+        let store = FakeStore(), vm = model(store)
+        store.canWrite = false
+        await vm.open()
+        #expect(vm.needsPermission)
+        store.canWrite = true
+        await vm.refresh()
+        #expect(!vm.needsPermission)
+    }
+
+    @Test func signedOutErrorCanBeCleared() async {
+        let vm = model(FakeStore()) { _ in throw NutritionError.signedOut }
+        vm.text = "Ei"
+        await vm.analyzeText()
+        vm.clearError()
+        #expect(vm.error == nil)
+    }
+
+    @Test func replacingFoodRenamesOnlyManualRows() {
+        let vm = model(FakeStore())
+        let pear = Food(id: "P1", name: "Birne", kcal: 1, protein: 1, fat: 1, carbs: 1, tokens: [])
+        vm.addFood(egg)
+        vm.draft.append(MealItem(id: UUID(), label: "Omas Ei", grams: 50, food: egg))
+        for row in vm.draft { vm.replaceFood(in: row.id, with: pear) }
+        #expect(vm.draft.map(\.label) == ["Birne", "Omas Ei"])
+        #expect(vm.draft.map { $0.food?.id } == ["P1", "P1"])
+        #expect(vm.draft.map(\.grams) == [100, 50])
     }
 
     @Test func reuseCreatesNewDraft() {

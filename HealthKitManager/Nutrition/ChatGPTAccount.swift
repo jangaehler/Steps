@@ -10,10 +10,12 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
     @Published private(set) var email: String?
     var isSignedIn: Bool { credentials != nil }
     /// Es gibt eine frühere Registrierung, die beim nächsten Login wiederverwendet wird.
-    var hasKnownAccount: Bool { defaults.string(forKey: Key.client) != nil }
+    @Published private(set) var hasKnownAccount: Bool
 
     private enum Key {
         static let host = "chatgpt_host_id", client = "chatgpt_client_id", subject = "chatgpt_subject"
+        /// Beim letzten Login fehlte die Erlaubnis zur Abo-Nutzung; ohne erneute Nachfrage bliebe es dabei.
+        static let askConsent = "chatgpt_ask_consent"
     }
 
     private let store: CredentialStore
@@ -25,11 +27,12 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
     private var loopback: Loopback?
     private var waiting: CheckedContinuation<URLComponents, Error>?
 
-    init(store: CredentialStore = KeychainStore(), session: URLSession = .shared, defaults: UserDefaults = .standard, present: Present? = nil) {
+    init(store: CredentialStore = KeychainStore(), session: URLSession = .openAI, defaults: UserDefaults = .standard, present: Present? = nil) {
         self.store = store
         self.session = session
         self.defaults = defaults
         self.present = present
+        hasKnownAccount = defaults.string(forKey: Key.client) != nil
         super.init()
         credentials = store.load()
         email = credentials?.email
@@ -45,6 +48,7 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
             let savedID = newAccount ? nil : defaults.string(forKey: Key.client)
             let (state, nonce, verifier) = (OAuth.random(), OAuth.random(), OAuth.random())
             let url = OAuth.authorizeURL(clientID: savedID, hostID: hostID, idTokenHint: savedID == nil ? nil : credentials?.idToken,
+                                         askConsent: savedID != nil && defaults.bool(forKey: Key.askConsent),
                                          state: state, nonce: nonce, verifier: verifier)
             let (code, clientID) = try OAuth.parseCallback(try await callback(for: url, state: state), state: state, savedClientID: savedID)
 
@@ -58,7 +62,10 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
             }
             defaults.set(clientID, forKey: Key.client)
             defaults.set(identity.subject, forKey: Key.subject)
-            guard (answer.scope ?? "").split(separator: " ").contains(Substring(OAuth.planScope)) else { throw NutritionError.planNotAllowed }
+            hasKnownAccount = true
+            let planAllowed = (answer.scope ?? "").split(separator: " ").contains(Substring(OAuth.planScope))
+            defaults.set(!planAllowed, forKey: Key.askConsent)
+            guard planAllowed else { throw NutritionError.planNotAllowed }
 
             let new = Credentials(clientID: clientID, subject: identity.subject, email: identity.email, idToken: idToken,
                                   accessToken: answer.access_token, refreshToken: refreshToken, expiresAt: answer.expiry)
@@ -115,6 +122,10 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
     func accessToken() async throws -> String {
         guard let current = credentials else { throw NutritionError.signedOut }
         if current.expiresAt.timeIntervalSinceNow > 300 { return current.accessToken }
+        return try await renew(current)
+    }
+
+    private func renew(_ current: Credentials) async throws -> String {
         let task = refreshing ?? Task {
             defer { refreshing = nil }
             return try await refresh(current)
@@ -123,11 +134,15 @@ final class ChatGPTAccount: NSObject, ObservableObject, ASWebAuthenticationPrese
         return try await task.value
     }
 
-    /// Führt eine Anfrage aus und meldet ab, wenn OpenAI den Zugriff ablehnt.
+    /// Lehnt OpenAI den Zugriff ab, wird er einmal erneuert. Erst wenn das nicht hilft, folgt die Abmeldung.
     func perform<T>(_ work: () async throws -> T) async throws -> T {
         do { return try await work() } catch NutritionError.signedOut {
-            forget()
-            throw NutritionError.signedOut
+            guard let current = credentials else { throw NutritionError.signedOut }
+            _ = try await renew(current)
+            do { return try await work() } catch NutritionError.signedOut {
+                forget()
+                throw NutritionError.signedOut
+            }
         }
     }
 

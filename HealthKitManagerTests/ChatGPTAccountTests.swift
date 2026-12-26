@@ -184,9 +184,30 @@ private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "test-" +
         #expect(store.value != nil)
     }
 
+    private static let renewed = #"{"access_token":"new","refresh_token":"r2","expires_in":3600}"#
+
+    @Test func rejectedAccessIsRenewedOnce() async throws {
+        let store = MemoryStore(credentials(expiresIn: 3600))
+        let a = account(store, StubProtocol.session { _, _ in (200, Self.renewed) })
+        let used = try await a.perform {
+            let token = try await a.accessToken()
+            if token == "old" { throw NutritionError.signedOut }
+            return token
+        }
+        #expect(used == "new")
+        #expect(a.isSignedIn)
+    }
+
+    @Test func rejectedAccessWhileOfflineStaysSignedIn() async {
+        let store = MemoryStore(credentials(expiresIn: 3600))
+        let a = account(store, StubProtocol.session { _, _ in throw URLError(.notConnectedToInternet) })
+        await #expect(throws: NutritionError.offline) { try await a.perform { throw NutritionError.signedOut } }
+        #expect(a.isSignedIn)
+    }
+
     @Test func rejectedAccessSignsOut() async {
         let store = MemoryStore(credentials(expiresIn: 3600))
-        let a = account(store, StubProtocol.session { _, _ in (500, "") })
+        let a = account(store, StubProtocol.session { _, _ in (200, Self.renewed) })
         await #expect(throws: NutritionError.signedOut) { try await a.perform { throw NutritionError.signedOut } }
         #expect(store.value == nil)
         #expect(a.email == nil)
@@ -246,20 +267,25 @@ private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "test-" +
         #expect(a.hasKnownAccount)
     }
 
-    @Test func missingPlanScopeIsNotSaved() async {
+    @Test func missingPlanScopeIsAskedAgain() async {
         let signer = Signer(), store = MemoryStore()
-        var nonce = ""
+        var nonce = "", urls: [URL] = []
         let session = StubProtocol.session { r, _ in
             r.url!.path.contains("jwks") ? (200, signer.jwks)
                 : (200, #"{"access_token":"at","refresh_token":"rt","id_token":"\#(signer.token(nonce: nonce))","expires_in":3600,"scope":"openid"}"#)
         }
         let a = account(store, session) { url, _ in
             nonce = query(url)["nonce"]!
+            urls.append(url)
             Task { _ = await browse("/auth/callback?code=c&state=\(query(url)["state"]!)&client_id=app1") }
             return {}
         }
         await #expect(throws: NutritionError.planNotAllowed) { try await a.signIn() }
         #expect(store.value == nil)
+        await #expect(throws: NutritionError.planNotAllowed) { try await a.signIn() }
+        #expect(query(urls[0])["prompt"] == nil)
+        #expect(query(urls[1])["prompt"] == "consent")
+        #expect(query(urls[1])["client_id"] == "app1")
     }
 
     @Test func loopbackRestartsOnSamePort() async throws {
@@ -272,6 +298,22 @@ private func freshDefaults() -> UserDefaults { UserDefaults(suiteName: "test-" +
         try await Task.sleep(for: .milliseconds(100))
         l.stop()
         #expect(calls == 1)
+    }
+
+    @Test func openAISessionWritesNothingToDisk() {
+        #expect((URLSession.openAI.configuration.urlCache?.diskCapacity ?? 0) == 0)
+        #expect(URLSession.openAI.configuration.httpCookieStorage !== HTTPCookieStorage.shared)
+    }
+
+    @Test func stoppedLoopbackDoesNotStartLater() async throws {
+        let blocker = Loopback { _ in }, l = Loopback { _ in }
+        try await blocker.start()
+        let start = Task { try await l.start() }
+        try await Task.sleep(for: .milliseconds(100))
+        l.stop()
+        blocker.stop()
+        await #expect(throws: CancellationError.self) { try await start.value }
+        l.stop()
     }
 
     @Test func keychainRoundTrip() throws {
