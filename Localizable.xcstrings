@@ -567,6 +567,74 @@
         }
       }
     },
+    "nutrition_prompt" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute bisher gegessen: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eaten so far today: %@."
+          }
+        }
+      }
+    },
+    "nutrition_prompt_carbs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kohlenhydrate"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "carbohydrates"
+          }
+        }
+      }
+    },
+    "nutrition_prompt_fat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fat"
+          }
+        }
+      }
+    },
+    "nutrition_prompt_protein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eiweiß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "protein"
+          }
+        }
+      }
+    },
     "nutrition_recent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -971,13 +1039,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du analysierst die bereitgestellten Aktivitätsdaten. Schreibe eine kurze Antwort mit den Überschriften „Zusammenfassung“, „Trend“ und „Empfehlung“. Erfinde keine Daten und erkläre klar, wenn die Daten keinen Trend belegen. Gib keine medizinischen Diagnosen, keine Gesundheitswarnungen und keine extremen Trainingsempfehlungen. Antworte in der Sprache der Anfrage."
+            "value" : "Du analysierst die bereitgestellten Aktivitätsdaten. Schreibe eine kurze Antwort mit den Überschriften „Zusammenfassung“, „Trend“ und „Empfehlung“. Erfinde keine Daten und erkläre klar, wenn die Daten keinen Trend belegen. Gib keine medizinischen Diagnosen, keine Gesundheitswarnungen, keine Diätempfehlungen und keine extremen Trainingsempfehlungen. Antworte in der Sprache der Anfrage."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Analyze the supplied activity data. Write a short response with the headings “Summary”, “Trend”, and “Recommendation”. Do not invent data, and state clearly when the data does not support a trend. Do not provide medical diagnoses, health warnings, or extreme training recommendations. Respond in the language of the request."
+            "value" : "Analyze the supplied activity data. Write a short response with the headings “Summary”, “Trend”, and “Recommendation”. Do not invent data, and state clearly when the data does not support a trend. Do not provide medical diagnoses, health warnings, diet advice, or extreme training recommendations. Respond in the language of the request."
           }
         }
       }

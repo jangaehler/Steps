@@ -83,9 +83,16 @@ private final class TrainingAnalysisViewModel: ObservableObject {
             instructions: String(localized: "training_analysis_instructions")
         )
 
+        // Ohne Leserechte läuft die Analyse wie bisher ohne Ernährung.
+        let nutrition = NutritionSummary.promptLine(
+            try? await NutritionStore().day(Date())
+        )
+
         do {
             let response = try await session.respond(
-                to: prompt(for: healthKitManager)
+                to: [prompt(for: healthKitManager), nutrition]
+                    .compactMap { $0 }
+                    .joined(separator: " ")
             )
             result = response.content
         } catch {
@@ -126,5 +133,21 @@ private final class TrainingAnalysisViewModel: ObservableObject {
                 return String(localized: "training_analysis_model_unavailable")
             }
         }
+    }
+}
+
+enum NutritionSummary {
+    /// Tagessummen als Satz für die Analyse, `nil` ohne Einträge. Unbekannte Werte fehlen.
+    static func promptLine(_ day: NutritionDay?) -> String? {
+        guard let day, !day.meals.isEmpty || day.otherKcal > 0 else { return nil }
+        let grams: [(value: Double?, name: String)] = [
+            (day.totals.protein, String(localized: "nutrition_prompt_protein")),
+            (day.totals.carbs, String(localized: "nutrition_prompt_carbs")),
+            (day.totals.fat, String(localized: "nutrition_prompt_fat")),
+        ]
+        let parts = [day.totals.kcal.map { "\(format($0)) kcal" }].compactMap { $0 }
+            + grams.compactMap { entry in entry.value.map { "\(format($0)) g \(entry.name)" } }
+        guard !parts.isEmpty else { return nil }
+        return String(format: String(localized: "nutrition_prompt"), parts.joined(separator: ", "))
     }
 }
