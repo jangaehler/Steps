@@ -4,6 +4,8 @@ import SwiftUI
 struct ElbeProgressVerticalChartView: View {
     @Binding var yearlyDistance: Double
     @Binding var yearlyCyclingDistance: Double
+    
+    let theme = ChartTheme.elbe
 
     let milestones: [(distance: Double, location: String)] = [
         (0, "Elbquelle"),
@@ -28,19 +30,31 @@ struct ElbeProgressVerticalChartView: View {
         (1150, "Stade"),
         (1181, "Wischhafen/Glückstadt"),
         (1239, "Cuxhaven (Bahnhof)"),
-        (1300, "Ziel")
+        (1300, "Ziel"),
+        (1500, "Nordsee")
     ]
 
-    let yAxisValues: [Int] = Array(stride(from: 0, through: 1300, by: 100))
+    let yAxisValues: [Int] = Array(stride(from: 0, through: 1500, by: 100))
 
     fileprivate func getCompletePath() -> ForEach<[(distance: Double, location: String)], Double, some ChartContent> {
-        return // Completed Path (Blue)
+        return // Completed Path
             ForEach(milestones.filter { $0.distance <= yearlyDistance }, id: \.distance) { milestone in
                 LineMark(
                     x: .value("Meilenstein", 1),
                     y: .value("Distanz", milestone.distance)
                 )
-                .foregroundStyle(Color.yellow)
+                .foregroundStyle(theme.pathColor)
+            }
+    }
+    
+    fileprivate func getRemainingPath() -> ForEach<[(distance: Double, location: String)], Double, some ChartContent> {
+        return // Remaining Path
+            ForEach(milestones.filter { $0.distance > yearlyDistance }, id: \.distance) { milestone in
+                LineMark(
+                    x: .value("Meilenstein", 1),
+                    y: .value("Distanz", milestone.distance)
+                )
+                .foregroundStyle(theme.remainingPathColor)
             }
     }
 
@@ -51,7 +65,7 @@ struct ElbeProgressVerticalChartView: View {
                     x: .value("Meilenstein", 1),
                     y: .value("Distanz", milestone.distance)
                 )
-                .foregroundStyle(.orange)
+                .foregroundStyle(theme.milestoneColor)
                 .annotation(position: .trailing, alignment: .leading) {
                     Text(milestone.location)
                         .font(.caption)
@@ -74,53 +88,62 @@ struct ElbeProgressVerticalChartView: View {
         )
     }
 
+    fileprivate func setFigureColor() -> Color {
+        return theme.figureColor
+    }
+
+    fileprivate func setBicycleColor() -> Color {
+        return theme.bicycleColor
+    }
+
     var body: some View {
         ZStack {
             VStack {
                 GroupBox(
                     label: HStack {
                         Spacer()
-                        Text("Dein Fortschritt entlang der Elbe")
+                        Text("Dein Fortschritt an der Elbe 2025")
                         Spacer()
                     }.font(.headline)
                 ) {
                     Chart {
+                        getRemainingPath()
                         getCompletePath()
                         getMilestonePoints()
                         setDynamicProgressPoint()
                             .symbolSize(60)
-                            .foregroundStyle(.indigo)
+                            .foregroundStyle(setFigureColor())
                             .annotation(position: .leading, alignment: .trailing) {
                                 Image(systemName: "figure.walk")
                                     .font(.system(size: 20)) // Größe ändern
-                                    .foregroundColor(.indigo)
+                                    .foregroundColor(setFigureColor())
                                     .padding(5)
                             }
 
                         setCyclingProgressPoint()
                             .symbolSize(40)
-                            .foregroundStyle(.black)
+                            .foregroundStyle(setBicycleColor())
                             .annotation(position: .leading, alignment: .trailing) {
                                 Image(systemName: "bicycle")
                                     .font(.system(size: 20)) // Größe ändern
-                                    .foregroundColor(.black)
+                                    .foregroundColor(setBicycleColor())
                                     .padding(5)
                             }
                     }
                     .chartXAxis(.hidden)
                     .chartYAxis {
                         AxisMarks(position: .leading, values: yAxisValues) {
-                            AxisGridLine()
-                            AxisTick()
-                            AxisValueLabel()
+                            AxisGridLine().foregroundStyle(theme.axisColor)
+                            AxisTick().foregroundStyle(theme.axisColor)
+                            AxisValueLabel().foregroundStyle(theme.axisColor)
                         }
                     }
-                    .chartYScale(domain: 0 ... 1300)
+                    .chartYScale(domain: 0 ... 1550)
                     .frame(height: 600)
                     .padding(20)
 
                     VStack {
-                        Text("\(Double(yearlyDistance / 1000).formatted(.number.locale(Locale(identifier: "de_DE")).precision(.fractionLength(2)))) km von 1.300 km")
+                        Text("\(Double(yearlyDistance / 1000).formatted(.number.locale(Locale(identifier: "de_DE")).precision(.fractionLength(2)))) km von 1.500 km")
                             .font(.headline)
 
                         Text("\(Double(yearlyCyclingDistance / 1000).formatted(.number.locale(Locale(identifier: "de_DE")).precision(.fractionLength(2)))) km Fahrrad")

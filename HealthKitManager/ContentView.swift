@@ -3,11 +3,10 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var healthKitManager = HealthKitManager()
     @State private var selectedPeriod: TimePeriod = .today
-
-    let fieldBackgroundColor: Color = Color(.systemGray6).opacity(0.8)
+    @State private var page = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $page) {
             VStack(spacing: 20) {
                 Text("Health Data")
                     .font(.largeTitle)
@@ -26,7 +25,7 @@ struct ContentView: View {
                 .padding()
                 .background(
                     RoundedRectangle(cornerRadius: 10)
-                        .fill(fieldBackgroundColor)
+                        .fill(Color.fieldBackground)
                 )
                 .foregroundColor(.white)
 
@@ -57,7 +56,10 @@ struct ContentView: View {
                 } else {
                     HealthDataView(
                         title: NSLocalizedString("steps", comment: ""),
-                        value: "\(healthKitManager.yearlySteps)"
+                        value: String(
+                            format: "%d",
+                            healthKitManager.yearlySteps
+                        )
                     )
                     HealthDataView(
                         title: NSLocalizedString("distance", comment: ""),
@@ -81,13 +83,31 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) // ✅ Fixes VStack to the top
             .padding()
+            .tag(0)
 
-            // 📊 Fortschrittsansicht (Elbe-Radweg)
-            ElbeProgressVerticalChartView(
-                yearlyDistance: $healthKitManager.yearlyDistance,
-                yearlyCyclingDistance: $healthKitManager.yearlyCyclingDistance
+            NutritionView(isActive: page == 1)
+                .padding()
+                .tag(1)
+
+            TrainingAnalysisView(healthKitManager: healthKitManager)
+                .padding()
+                .tag(2)
+
+            // 📊 Fortschrittsansicht (Rhein-Radweg 2026)
+            RheinProgressVerticalChartView(
+                yearlyDistance: $healthKitManager.year2026Distance,
+                yearlyCyclingDistance: $healthKitManager.year2026CyclingDistance
             )
             .padding()
+            .tag(3)
+
+            // 📊 Fortschrittsansicht (Elbe-Radweg 2025)
+            ElbeProgressVerticalChartView(
+                yearlyDistance: $healthKitManager.year2025Distance,
+                yearlyCyclingDistance: $healthKitManager.year2025CyclingDistance
+            )
+            .padding()
+            .tag(4)
         }
         .tabViewStyle(.page)
         .background(
@@ -115,7 +135,7 @@ struct HealthDataView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(Color(.systemGray6).opacity(0.8))
+                .fill(Color.fieldBackground)
         )
     }
 }
@@ -142,7 +162,7 @@ struct SourceListView: View {
         .padding()
         .background(
             RoundedRectangle(cornerRadius: 10)
-                .fill(Color(.systemGray6).opacity(0.8))
+                .fill(Color.fieldBackground)
         )
     }
 
@@ -160,3 +180,9 @@ enum TimePeriod {
     case today, thisYear
 }
 
+struct ContentView_Previews: PreviewProvider {
+    static var previews: some View {
+        ContentView()
+    }
+    
+}
