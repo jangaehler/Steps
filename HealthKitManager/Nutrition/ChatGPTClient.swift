@@ -1,7 +1,7 @@
 import Foundation
 
 enum NutritionError: Error, Equatable {
-    case signedOut, planNotAllowed, usageLimit, offline, noFoodFound, invalidAnswer, cancelled
+    case signedOut, planNotAllowed, accountMismatch, usageLimit, offline, noFoodFound, invalidAnswer, cancelled
     case service(Int)
 
     init(_ error: Error) {
