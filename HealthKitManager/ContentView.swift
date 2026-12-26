@@ -3,9 +3,10 @@ import SwiftUI
 struct ContentView: View {
     @StateObject private var healthKitManager = HealthKitManager()
     @State private var selectedPeriod: TimePeriod = .today
+    @State private var page = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $page) {
             VStack(spacing: 20) {
                 Text("Health Data")
                     .font(.largeTitle)
@@ -82,9 +83,15 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) // ✅ Fixes VStack to the top
             .padding()
+            .tag(0)
+
+            NutritionView(isActive: page == 1)
+                .padding()
+                .tag(1)
 
             TrainingAnalysisView(healthKitManager: healthKitManager)
                 .padding()
+                .tag(2)
 
             // 📊 Fortschrittsansicht (Rhein-Radweg 2026)
             RheinProgressVerticalChartView(
@@ -92,6 +99,7 @@ struct ContentView: View {
                 yearlyCyclingDistance: $healthKitManager.year2026CyclingDistance
             )
             .padding()
+            .tag(3)
 
             // 📊 Fortschrittsansicht (Elbe-Radweg 2025)
             ElbeProgressVerticalChartView(
@@ -99,6 +107,7 @@ struct ContentView: View {
                 yearlyCyclingDistance: $healthKitManager.year2025CyclingDistance
             )
             .padding()
+            .tag(4)
         }
         .tabViewStyle(.page)
         .background(
