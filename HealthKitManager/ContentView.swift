@@ -83,6 +83,9 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) // ✅ Fixes VStack to the top
             .padding()
 
+            TrainingAnalysisView(healthKitManager: healthKitManager)
+                .padding()
+
             // 📊 Fortschrittsansicht (Rhein-Radweg 2026)
             RheinProgressVerticalChartView(
                 yearlyDistance: $healthKitManager.year2026Distance,
@@ -96,10 +99,6 @@ struct ContentView: View {
                 yearlyCyclingDistance: $healthKitManager.year2025CyclingDistance
             )
             .padding()
-            
-            HabitCalendarView().tabItem {
-                Label("Ziele", systemImage: "calendar")
-            }
         }
         .tabViewStyle(.page)
         .background(
@@ -178,4 +177,3 @@ struct ContentView_Previews: PreviewProvider {
     }
     
 }
-

@@ -122,6 +122,150 @@
         }
       }
     },
+    "training_analysis_button" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training analysieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyze training"
+          }
+        }
+      }
+    },
+    "training_analysis_device_unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät unterstützt Apple Intelligence nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device does not support Apple Intelligence."
+          }
+        }
+      }
+    },
+    "training_analysis_error" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Trainingsanalyse konnte nicht erstellt werden. Bitte versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The training analysis could not be created. Please try again."
+          }
+        }
+      }
+    },
+    "training_analysis_instructions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du analysierst die bereitgestellten Aktivitätsdaten. Schreibe eine kurze Antwort mit den Überschriften „Zusammenfassung“, „Trend“ und „Empfehlung“. Erfinde keine Daten und erkläre klar, wenn die Daten keinen Trend belegen. Gib keine medizinischen Diagnosen, keine Gesundheitswarnungen und keine extremen Trainingsempfehlungen. Antworte in der Sprache der Anfrage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyze the supplied activity data. Write a short response with the headings “Summary”, “Trend”, and “Recommendation”. Do not invent data, and state clearly when the data does not support a trend. Do not provide medical diagnoses, health warnings, or extreme training recommendations. Respond in the language of the request."
+          }
+        }
+      }
+    },
+    "training_analysis_intelligence_disabled" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere Apple Intelligence in den Systemeinstellungen, um die Trainingsanalyse zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Apple Intelligence in Settings to use the training analysis."
+          }
+        }
+      }
+    },
+    "training_analysis_model_unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Apple-Intelligence-Modell wird noch vorbereitet. Bitte versuche es später erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Apple Intelligence model is still being prepared. Please try again later."
+          }
+        }
+      }
+    },
+    "training_analysis_privacy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Analyse läuft lokal auf deinem Gerät. Deine Trainingsdaten werden nicht an einen Server gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The analysis runs locally on your device. Your training data is not sent to a server."
+          }
+        }
+      }
+    },
+    "training_analysis_prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analysiere diese Aktivitätsdaten. Heute: %ld Schritte, %.2f km Gehen/Laufen, %.2f km Radfahren. Dieses Jahr: %ld Schritte, %.2f km Gehen/Laufen, %.2f km Radfahren. Heute ist Tag %ld des Jahres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyze this activity data. Today: %ld steps, %.2f km walking/running, %.2f km cycling. This year: %ld steps, %.2f km walking/running, %.2f km cycling. Today is day %ld of the year."
+          }
+        }
+      }
+    },
+    "training_analysis_title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Trainingsanalyse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Training Analysis"
+          }
+        }
+      }
+    },
     "Steps" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -186,9 +330,6 @@
           }
         }
       }
-    },
-    "Ziele" : {
-
     }
   },
   "version" : "1.0"
